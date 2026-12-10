@@ -1,0 +1,10 @@
+# Calcul numérique et création du CSV de simulation
+numpy>=1.26
+pandas>=2.1
+
+# Génération des données, normalisation et apprentissage incrémental
+scikit-learn>=1.4
+
+# Interface Jupyter et noyau Python
+jupyterlab>=4.2
+ipykernel>=6.29
