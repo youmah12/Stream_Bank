@@ -1,16 +1,36 @@
-# TP StreamBank
+# StreamBank · Détection de fraude par lots
 
-Ce notebook corrige le TP **Générateurs, itération et apprentissage**. Il montre comment lire un CSV ligne par ligne, regrouper les transactions en lots, entraîner un modèle de détection de fraude avec `partial_fit` et filtrer les lignes pendant la lecture. Le rapport demandé en fin de TP se trouve dans le notebook.
+Comment entraîner un modèle de détection de fraude lorsqu’un fichier de transactions de **50 Go** doit être traité sur un serveur disposant de **8 Go de RAM** ? Ce TP de programmation Python reproduit le problème à plus petite échelle avec **500 000 transactions synthétiques**. Le modèle apprend au fil de la lecture du CSV, par lots de **1 024 lignes**.
 
-| Fichier | Contenu |
-| --- | --- |
-| `TP_StreamBank.ipynb` | Corrigé commenté, exemples et résultats d’exécution |
-| `requirements.txt` | Bibliothèques Python et outils Jupyter à installer |
-| `README.md` | Guide d’installation et d’exécution |
+[Lire le notebook corrigé](TP_StreamBank.ipynb) · [Consulter les dépendances](requirements.txt)
 
-## Installation et lancement
+## Suivre une transaction, de la lecture à l’entraînement
 
-Utilise **Python 3.11 ou plus récent**. Ouvre un terminal dans le dossier qui contient le notebook, puis exécute les commandes ci-dessous. L’environnement `.venv` garde les bibliothèques de ce TP dans le dossier du projet.
+1. **Lire une ligne.** `stream_csv` ouvre le CSV, saute l’en-tête et fournit à chaque `yield` les 20 caractéristiques d’une transaction et sa cible (0 pour normal, 1 pour fraude).
+2. **Former un lot.** `batch_generator` assemble les lignes lues en deux tableaux NumPy. À la fin du fichier, il transmet aussi le lot incomplet.
+3. **Mettre à jour le modèle.** `StandardScaler.partial_fit` actualise les statistiques de normalisation. Le lot transformé sert ensuite à mettre à jour le `SGDClassifier` avec `partial_fit`. Un nouveau parcours du fichier commence à chaque époque.
+4. **Ajouter un filtre.** La variante filtrée retire les lignes dont `feat_0` vaut zéro avant la formation des lots. Le notebook vérifie son comportement sur quatre transactions, dont deux sont écartées.
+
+La partie 5 du notebook explique l’effet de `yield` sur la mémoire, l’influence de l’ordre des données sur la convergence et l’évolution de la normalisation au fil des lots.
+
+## Ce que l’exécution affiche
+
+```text
+Époque 1 : 500,000 lignes dans 489 lots.
+Époque 2 : 500,000 lignes dans 489 lots.
+Époque 3 : 500,000 lignes dans 489 lots.
+```
+
+Chaque époque traite **488 lots complets** et **un dernier lot de 288 lignes**. Le notebook vérifie que toutes les lignes sont prises en compte. L’exemple de prédiction illustre l’usage du modèle sur une transaction déjà vue pendant l’entraînement.
+
+## Refaire le TP sur son ordinateur
+
+Avec **Python 3.11 ou plus récent**, récupère le dépôt. Si tu as déjà les fichiers sur ton ordinateur, ouvre directement le dossier qui contient le notebook.
+
+```bash
+git clone https://github.com/youmah12/Stream_Bank.git
+cd Stream_Bank
+```
 
 ### Linux ou macOS
 
@@ -28,9 +48,4 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m jupyterlab TP_StreamBank.ipynb
 ```
 
-## Exécuter le TP
-
-1. Dans JupyterLab, sélectionne le noyau **Python 3** si Jupyter te le demande.
-2. Choisis **Run → Run All Cells** pour exécuter le notebook du début à la fin. Tu peux aussi avancer cellule par cellule avec **Maj + Entrée**.
-3. La première cellule de code crée ou réécrit `massive_transactions.csv` dans le dossier du notebook. Prévois environ **200 Mo** pour les 500 000 transactions simulées.
-4. L’entraînement affiche **3 époques**, chacune avec **500 000 transactions en 489 lots**. Le dernier lot de chaque époque contient 288 transactions. La démonstration du filtre conserve ensuite 2 des 4 lignes du petit fichier de test.
+Dans JupyterLab, choisis le noyau **Python 3**, puis **Run → Run All Cells**. La première cellule crée `massive_transactions.csv` dans le dossier du notebook. Prévois environ **200 Mo** pour ce fichier.
