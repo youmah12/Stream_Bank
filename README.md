@@ -2,7 +2,7 @@
 
 Comment entraîner un modèle de détection de fraude lorsqu’un fichier de transactions de **50 Go** doit être traité sur un serveur disposant de **8 Go de RAM** ? Ce TP de programmation Python reproduit le problème à plus petite échelle avec **500 000 transactions synthétiques**. Le modèle apprend au fil de la lecture du CSV, par lots de **1 024 lignes**.
 
-[Lire le notebook corrigé](TP_StreamBank.ipynb) · [Consulter les dépendances](requirements.txt)
+[Lire le notebook corrigé](TP_StreamBank.ipynb) · [Lire le rapport de la partie 5](rapport.md) · [Consulter les dépendances](requirements.txt)
 
 ## Suivre une transaction, de la lecture à l’entraînement
 
